@@ -1,9 +1,10 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, UseGuards, Query } from '@nestjs/common';
 import { CreateProductDto } from './create-product.dto.js';
 import { ProductsService } from './products.service.js';
 import { UpdateProductDto } from './update-product.dto.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { AdminGuard } from '../auth/admin.guard.js';
+import { QueryProductsDto } from './query-products.dto.js';
 
 @Controller('products')
 export class ProductsController {
@@ -16,8 +17,8 @@ export class ProductsController {
     }
 
     @Get()
-    findAll() {
-        return this.productsService.findAll();
+    findAll(@Query() query: QueryProductsDto) {
+    return this.productsService.findAll(query);
     }
 
     @Get(':id')

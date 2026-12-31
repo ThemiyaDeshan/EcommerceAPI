@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, ConflictException } from '@nestjs/common
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateProductDto } from './create-product.dto.js';
 import { UpdateProductDto } from './update-product.dto.js';
+import { QueryProductsDto } from './query-products.dto.js';
 
 @Injectable()
 export class ProductsService {
@@ -11,9 +12,23 @@ export class ProductsService {
     return this.prisma.product.create({ data: dto });
   }
 
-  findAll() {
-    return this.prisma.product.findMany({ orderBy: { id: 'asc' } });
-  }
+  async findAll({ page, limit, search }: QueryProductsDto) {
+  const where = search
+    ? { name: { contains: search, mode: 'insensitive' as const } }
+    : {};
+
+  const [data, total] = await this.prisma.$transaction([
+    this.prisma.product.findMany({
+      where,
+      orderBy: { id: 'asc' },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    this.prisma.product.count({ where }),
+  ]);
+
+  return { data, total, page, limit };
+}
 
   async findOne(id: number) {
     const product = await this.prisma.product.findUnique({ where: { id } });
