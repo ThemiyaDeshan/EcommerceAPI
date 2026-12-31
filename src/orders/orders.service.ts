@@ -11,8 +11,19 @@ export class OrdersService {
       const cart = await tx.cartItem.findMany({
         where: { userId },
         include: { product: true },
+        orderBy: { productId: 'asc' },
       });
       if (cart.length === 0) throw new BadRequestException('Cart is empty');
+
+      for (const item of cart) {
+        const updated = await tx.product.updateMany({
+        where: { id: item.productId, stock: { gte: item.quantity } },
+        data: { stock: { decrement: item.quantity } },
+        });
+        if (updated.count === 0) {
+          throw new ConflictException(`Not enough stock for ${item.product.name}`);
+        }
+      }
 
       const removed = await tx.cartItem.deleteMany({
         where: { id: { in: cart.map((i) => i.id) } },

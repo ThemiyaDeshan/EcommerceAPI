@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsNumber, IsPositive, IsString } from "class-validator";
+import { IsInt, IsNotEmpty, IsNumber, IsPositive, IsString, Min } from "class-validator";
 
 export class CreateProductDto {
     @IsString()
@@ -8,5 +8,9 @@ export class CreateProductDto {
     @IsNumber()
     @IsPositive()
     price!: number;
+
+    @IsInt()
+    @Min(0)
+    stock!: number;
 }
 
